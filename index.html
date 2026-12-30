@@ -692,7 +692,7 @@ function ensureRepeats(){const T=today();if(repDay===T||!['db','local'].includes
 function render(){const t=tab(),f=document.activeElement?.id;$('nav').innerHTML=TABS.map(([k,n])=>`<a href="#${k}" ${k===t||(k==='more'&&SUBR.includes(t))?'aria-current="page"':''}>${n}</a>`).join('');
   $('note').innerHTML=mode==='demo'?'<div class="w"><span>예시 화면이에요. 여기서 누르는 건 저장되지 않아요.</span><button class="t x" data-a="enddemo">내 책장으로 시작</button></div>':mode==='local'&&window.claude?.use?'<div class="w">지금은 이 기기에만 저장돼요. Claude에 로그인해서 열면 다른 기기와 이어져요.</div>':'';
   if(mode==='login'){$('nav').hidden=true;$('kids').innerHTML='';$('app').innerHTML=`<section class="wall"><div class="w" style="max-width:460px"><h1>공부 플래너</h1><p style="margin:8px 0 18px">이 기기에서 처음 한 번만 가족 계정으로 로그인해요. 그다음부터는 바로 열려요.</p><form id="lg" class="g" style="gap:12px"><label>가족 계정 이메일<input id="lg-em" type="email" autocomplete="username" inputmode="email"></label><label>비밀번호<input id="lg-pw" type="password" autocomplete="current-password"></label><p id="lg-err" class="err" role="alert"></p><button id="lg-go" class="b p" type="submit">로그인</button></form></div></section>`;$('lg').onsubmit=e=>{e.preventDefault();doLogin()};return}
-  if(['load','slow','fail'].includes(mode)){$('app').innerHTML=`<section class="wall"><div class="w"><h1>${mode==='load'?'책장을 불러오는 중':'기록을 불러오지 못했어요'}</h1>${mode==='load'?'':`<p style="margin:10px 0">인터넷 연결을 확인하고 페이지를 새로 열어 주세요. 저장된 기록은 그대로 있어요.</p>`}<button class="b" data-a="demo">예시로 둘러보기</button></div></section>`;return}
+  if(['load','slow','fail'].includes(mode)){$('app').innerHTML=`<section class="wall"><div class="w"><h1>${mode==='load'?'책장을 불러오는 중':'기록을 불러오지 못했어요'}</h1>${mode==='load'?'':`<p style="margin:10px 0">인터넷 연결을 확인하고 페이지를 새로 열어 주세요. 저장된 기록은 그대로 있어요.</p>`}${mode==='load'?'':'<button class="b p" data-a="reload" style="margin-right:8px">다시 불러오기</button>'}<button class="b" data-a="demo">예시로 둘러보기</button></div></section>`;return}
   if(location.hash==='#parent'&&!pUnlocked()&&mode!=='demo'){location.hash='';pinSheet();return}
   if(location.hash==='#parent'){delete document.body.dataset.k;document.body.classList.add('par');document.body.classList.remove('pl');document.body.style.paddingBottom='';$('nav').hidden=false;$('kids').innerHTML='<b style="font-size:19px;font-weight:700">부모님 확인</b><button class="t" data-a="leave">나가기</button>';$('app').innerHTML=parentView();if(f&&$(f)&&!$('sheet').open)$(f).focus({preventScroll:true});return}
   document.body.classList.remove('par');const K=me();if(inn)document.body.dataset.k=Math.max(0,kids().indexOf(K));else delete document.body.dataset.k;$('nav').hidden=!inn;
@@ -870,6 +870,7 @@ gift(k){show({k:'gift',kid:k,msg:''})},savegift(){const d=ui.d,id='gift-'+d.kid,
 sheetdel(){const d=ui.d,f={hw:'delhw',ev:'delev',reward:'rdel',gedit:'gdel',goal:'delgoal'}[d?.k];if(!f||!d.id)return;const id=d.id;shut();A[f](id)},
 ptab(k){ptab=k;render();scrollTo(0,0)},
 gsv(k){gsub=k;render()},
+reload(){location.reload()},
 async pinok(){const d=ui.d,p=(d.p1||'').trim();if(!/^\d{4,6}$/.test(p)){d.err='숫자 4~6자리로 넣어 주세요.';return sheet()}
   if(d.set){if(p!==(d.p2||'').trim()){d.err='두 번 넣은 비밀번호가 달라요.';return sheet()}save('settings','pin',{h:await pinHash(p)})}
   else if(await pinHash(p)!==S.settings.pin?.h){d.err='비밀번호가 맞지 않아요.';d.p1='';return sheet()}
